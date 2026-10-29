@@ -14,11 +14,13 @@ dependencies:
   darq: any
   intl: any
   equatable: any
-  google_fonts: any
+  google_fonts: ^9.0.0
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  cupertino_ui: ^1.1.4
+  material_ui: ^1.8.0
 
 dev_dependencies:
   flutter_test:

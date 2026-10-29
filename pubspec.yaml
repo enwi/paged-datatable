@@ -1,17 +1,19 @@
 name: paged_datatable
 description: A brand new way of creating paginated DataTables in Flutter with sorting and filters
-version: 2.2.25
+version: 2.2.26
 homepage: https://github.com/tomasweigenast/paged-datatable
 
 environment:
   sdk: "^3.8.0"
 
 dependencies:
+  cupertino_ui: ^1.1.4
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
   intl: any
+  material_ui: ^1.8.0
 
 dev_dependencies:
   build_runner: ^2.4.8

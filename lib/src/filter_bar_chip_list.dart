@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FilterBarChipList extends StatefulWidget {
   final List<FilterBarChip> buildFilterChips;

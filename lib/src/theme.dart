@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:paged_datatable/src/filter_bar_theme.dart';
 
 final class PagedDataTableThemeData extends FilterBarThemeData {

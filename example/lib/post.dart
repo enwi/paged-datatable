@@ -2,7 +2,7 @@ import 'dart:collection';
 
 import 'package:darq/darq.dart';
 import 'package:faker/faker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Post {
   final int id;

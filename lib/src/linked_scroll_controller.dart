@@ -8,7 +8,7 @@
 TAKEN FROM https://github.com/google/flutter.widgets/tree/master/packages/linked_scroll_controller
 */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
 /// Sets up a collection of scroll controllers that mirror their movements to
