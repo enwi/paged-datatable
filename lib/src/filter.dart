@@ -69,9 +69,8 @@ final class TextTableFilter extends TableFilter<String> {
       decoration: decoration ?? InputDecoration(labelText: name),
       initialValue: state.value,
       onSaved: (newValue) {
-        if (newValue != null && newValue.isNotEmpty) {
-          state.value = newValue;
-        }
+        // an emptied field removes the filter value
+        state.value = newValue == null || newValue.isEmpty ? null : newValue;
       },
     );
   }
