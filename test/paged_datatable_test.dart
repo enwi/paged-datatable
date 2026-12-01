@@ -187,6 +187,62 @@ void main() {
       expect(remainingTitleSize.width, closeTo(0, 0.1));
     });
   });
+
+  group('Filters', () {
+    late int fetches;
+    late PagedDataTableController<num, String> controller;
+
+    setUp(() {
+      fetches = 0;
+      controller = PagedDataTableController<num, String>();
+      controller.init(
+        columns: null,
+        rowBuilder: (_, _, _) => const SizedBox(),
+        pageSizes: const [10],
+        initialPageSize: 10,
+        fetcher: (_, _, _, _) {
+          fetches++;
+          return (<String>[], null);
+        },
+        filters: [TextTableFilter(id: 'text', name: 'Text', chipFormatter: (value) => value)],
+        config: const PagedDataTableConfiguration(),
+      );
+    });
+
+    testWidgets('applying the filters after the last value was removed loads the table', (tester) async {
+      controller.setFilter('text', 'value');
+      await tester.pump();
+      fetches = 0;
+
+      controller.setFilter('text', null, apply: false);
+      controller.applyFilters();
+      await tester.pump();
+
+      expect(fetches, 1);
+      expect(controller.filterModel['text'], isNull);
+    });
+
+    testWidgets('an emptied text filter removes its value', (tester) async {
+      final filter = TextTableFilter(id: 'text', name: 'Text', chipFormatter: (value) => value, initialValue: 'value');
+      final state = filter.createState();
+      final form = GlobalKey<FormState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Form(
+              key: form,
+              child: Builder(builder: (context) => filter.buildPicker(context, state)),
+            ),
+          ),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField), '');
+      form.currentState!.save();
+
+      expect(state.value, isNull);
+    });
+  });
 }
 
 class _TestHarness extends StatelessWidget {

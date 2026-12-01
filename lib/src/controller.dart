@@ -25,7 +25,6 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
 
   // The list of filters' states
   final Map<String, FilterState> _filtersState = {};
-  bool _hasAnyAppliedFilters = false;
 
   // it's a map because on not found map will return null, list will throw
   final Map<int, K> _paginationKeys = {};
@@ -398,12 +397,13 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
     }
   }
 
-  /// Applies the current set filters
+  /// Applies the current set filters and loads the table.
+  ///
+  /// The table is always loaded, also when the last filter value was removed, so that it no longer shows the rows of
+  /// the removed filters.
   void applyFilters() {
-    if (_filtersState.values.any((element) => element.value != null) || !_hasAnyAppliedFilters) {
-      notifyListeners();
-      _fetch();
-    }
+    notifyListeners();
+    _fetch();
   }
 
   /// Sets filter [filterId]'s value and applies all filters if [apply] is true
@@ -528,8 +528,6 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
 
       var (items, nextPageToken) =
           await _fetcher?.call(_currentPageSize, sortModel, filterModel, pageToken) ?? (<T>[], null);
-
-      _hasAnyAppliedFilters = _filtersState.values.any((s) => s.value != null);
 
       _hasNextPage = nextPageToken != null;
       _currentPageIndex = page;
