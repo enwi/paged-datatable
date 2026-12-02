@@ -243,6 +243,107 @@ void main() {
       expect(state.value, isNull);
     });
   });
+
+  group('FilterBar layout', () {
+    const trailingKey = Key('trailing');
+    const centerKey = Key('center');
+
+    Widget filterBar({int buttons = 2, double trailingWidth = 300}) => FilterBar(
+      controller: PagedDataTableController<String, String>(),
+      theme: FilterBarThemeData(),
+      menuButtons: [
+        for (var i = 0; i < buttons; i++)
+          FilterBarMenuButton(icon: const Icon(Icons.filter_list), menuBuilder: (_) => const SizedBox()),
+      ],
+      center: const SizedBox.expand(key: centerKey),
+      trailing: SizedBox(key: trailingKey, width: trailingWidth, height: 30),
+    );
+
+    testWidgets('places the trailing widget next to the filter buttons if it fits', (tester) async {
+      await tester.pumpWidget(
+        _TestHarness(
+          width: 700,
+          child: Align(alignment: Alignment.topLeft, child: filterBar()),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(FilterBar)).height, 50);
+      final trailing = tester.getRect(find.byKey(trailingKey));
+      final center = tester.getRect(find.byKey(centerKey));
+      expect(trailing.right, 700);
+      expect(trailing.center.dy, center.center.dy);
+      expect(center.right, trailing.left);
+    });
+
+    testWidgets('places the trailing widget in a second line if it does not fit next to the filter buttons', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestHarness(
+          width: 400,
+          child: Align(alignment: Alignment.topLeft, child: filterBar()),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(FilterBar)).height, 100);
+      final trailing = tester.getRect(find.byKey(trailingKey));
+      expect(trailing.right, 400);
+      expect(trailing.top, greaterThanOrEqualTo(50));
+      expect(tester.getRect(find.byKey(centerKey)).bottom, lessThanOrEqualTo(50));
+    });
+
+    testWidgets('scrolls a trailing widget that is wider than the bar, and filter buttons that do not fit', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _TestHarness(
+          width: 200,
+          child: Align(alignment: Alignment.topLeft, child: filterBar(buttons: 8, trailingWidth: 600)),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(FilterBar)), const Size(200, 100));
+      // the trailing widget is scrolled to its end, and the first filter button is visible
+      expect(tester.getRect(find.byKey(trailingKey)).right, 200);
+      expect(tester.getRect(find.byIcon(Icons.filter_list).first).left, greaterThanOrEqualTo(0));
+    });
+  });
+
+  group('DefaultFooter layout', () {
+    Widget table(double width) => _TestHarness(
+      width: width,
+      child: PagedDataTable<String, String>(
+        columns: [
+          TableColumn<String, String>(
+            title: const Text('Column'),
+            cellBuilder: _emptyCell,
+            size: const RemainingColumnSize(),
+          ),
+        ],
+        fetcher: _emptyFetcher,
+        filterBar: const SizedBox.shrink(),
+      ),
+    );
+
+    testWidgets('keeps the controls at the end of a wide footer', (tester) async {
+      await tester.pumpWidget(table(700));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getRect(find.byType(NavigationButtons<String, String>)).right, 700);
+    });
+
+    testWidgets('scrolls the controls on a narrow screen', (tester) async {
+      await tester.pumpWidget(table(320));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getRect(find.byType(NavigationButtons<String, String>)).right, 320);
+    });
+  });
 }
 
 class _TestHarness extends StatelessWidget {

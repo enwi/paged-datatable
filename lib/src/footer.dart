@@ -12,9 +12,9 @@ class DefaultFooter<K extends Comparable<K>, T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (child != null) Expanded(child: child!) else const Spacer(),
         RefreshTable<K, T>(),
         const VerticalDivider(width: 3, indent: 10, endIndent: 10),
         PageSizeSelector<K, T>(),
@@ -23,6 +23,19 @@ class DefaultFooter<K extends Comparable<K>, T> extends StatelessWidget {
         const VerticalDivider(width: 3, indent: 10, endIndent: 10),
         NavigationButtons<K, T>(),
       ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          if (child != null) Expanded(child: child!) else const Spacer(),
+          // the controls keep their natural width as long as it fits, and they scroll on narrow screens
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+            child: SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true, child: controls),
+          ),
+        ],
+      ),
     );
   }
 }
