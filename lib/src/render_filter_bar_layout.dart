@@ -90,6 +90,41 @@ class RenderFilterBarLayout extends RenderBox
     size = constraints.constrain(Size(width, twoLines ? 2 * _lineHeight : _lineHeight));
   }
 
+  /// The sum of the widths of the children, which are placed next to each other when there is room for one line.
+  double _lineWidth(double Function(RenderBox child) childWidth) {
+    var width = 0.0;
+    RenderBox? child = firstChild;
+    while (child != null) {
+      width += childWidth(child);
+      child = (child.parentData! as FilterBarParentData).nextSibling;
+    }
+    return width;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _lineWidth((child) => child.getMinIntrinsicWidth(_lineHeight));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _lineWidth((child) => child.getMaxIntrinsicWidth(_lineHeight));
+
+  /// The height of the bar at [width], with the same rule as [performLayout]: one line if the leading widget, the
+  /// filter buttons and the trailing widget fit next to each other at their natural widths, otherwise two.
+  double _heightFor(double width) {
+    final trailing = _childFor(FilterBarSlotType.trailing);
+    if (trailing == null || !width.isFinite) {
+      return _lineHeight;
+    }
+    final center = _childFor(FilterBarSlotType.center);
+    final naturalWidth = computeMaxIntrinsicWidth(_lineHeight) - (center?.getMaxIntrinsicWidth(_lineHeight) ?? 0.0);
+    return naturalWidth > width ? 2 * _lineHeight : _lineHeight;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _heightFor(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _heightFor(width);
+
   @override
   void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
 

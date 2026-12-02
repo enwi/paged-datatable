@@ -259,6 +259,33 @@ void main() {
       trailing: SizedBox(key: trailingKey, width: trailingWidth, height: 30),
     );
 
+    testWidgets('reports the width of its parts to an intrinsic width', (tester) async {
+      await tester.pumpWidget(
+        _TestHarness(
+          width: 700,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: IntrinsicWidth(
+              child: FilterBar(
+                controller: PagedDataTableController<String, String>(),
+                theme: FilterBarThemeData(),
+                menuButtons: [
+                  FilterBarMenuButton(icon: const Icon(Icons.filter_list), menuBuilder: (_) => const SizedBox()),
+                ],
+                trailing: const SizedBox(key: trailingKey, width: 100, height: 30),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final button = tester.getRect(find.byType(IconButton));
+      // the button with the horizontal padding of the theme, followed by the trailing widget, in one line
+      expect(tester.getSize(find.byType(FilterBar)), Size(16 + button.width + 16 + 100, 50));
+      expect(tester.getRect(find.byKey(trailingKey)).center.dy, button.center.dy);
+    });
+
     testWidgets('places the trailing widget next to the filter buttons if it fits', (tester) async {
       await tester.pumpWidget(
         _TestHarness(
