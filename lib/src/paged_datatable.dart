@@ -4,12 +4,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:paged_datatable/paged_datatable.dart';
 import 'package:paged_datatable/src/filter_bar_chip_list.dart';
 import 'package:paged_datatable/src/linked_scroll_controller.dart';
+
+import 'filter_bar_layout.dart';
+import 'filter_bar_slot.dart';
+import 'filters_dialog.dart';
 
 part 'column.dart';
 part 'column_widgets.dart';
