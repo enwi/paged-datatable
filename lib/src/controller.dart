@@ -53,6 +53,8 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
   // The current sort model of the table
   SortModel? _currentSortModel;
   TableState _state = TableState.idle;
+  // whether the controller was disposed, after which a fetch must not notify its listeners anymore
+  bool _disposed = false;
   @override
   TableState get state => _state;
   set state(TableState newValue) {
@@ -499,6 +501,12 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
     Future.microtask(_fetch);
   }
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   void _reset({required List<ReadOnlyTableColumn> columns}) {
     assert(columns.isNotEmpty, "columns cannot be empty.");
 
@@ -507,6 +515,11 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
   }
 
   Future<void> _fetch([int page = 0]) async {
+    // a fetch can be scheduled or still running when the table is removed, and its result is then not needed anymore
+    if (_disposed) {
+      return;
+    }
+
     final returnToState = switch (_state) {
       TableState.idle || TableState.backgroundLoading => _state,
       _ => TableState.idle,
@@ -528,6 +541,9 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
 
       var (items, nextPageToken) =
           await _fetcher?.call(_currentPageSize, sortModel, filterModel, pageToken) ?? (<T>[], null);
+      if (_disposed) {
+        return;
+      }
 
       _hasNextPage = nextPageToken != null;
       _currentPageIndex = page;
@@ -571,6 +587,9 @@ final class PagedDataTableController<K extends Comparable<K>, T> extends FilterB
       _currentError = null;
       notifyListeners();
     } catch (err, stack) {
+      if (_disposed) {
+        return;
+      }
       debugPrint("An error occurred trying to fetch a page: $err");
       debugPrint(stack.toString());
       _state = TableState.error;

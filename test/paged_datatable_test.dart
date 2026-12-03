@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -241,6 +243,58 @@ void main() {
       form.currentState!.save();
 
       expect(state.value, isNull);
+    });
+  });
+
+  group('Disposal', () {
+    PagedDataTableController<num, String> initController(Fetcher<num, String> fetcher) =>
+        PagedDataTableController<num, String>()..init(
+          columns: null,
+          rowBuilder: (_, _, _) => const SizedBox(),
+          pageSizes: const [10],
+          initialPageSize: 10,
+          fetcher: fetcher,
+          filters: const [],
+          config: const PagedDataTableConfiguration(),
+        );
+
+    testWidgets('a fetch that finishes after the controller was disposed is ignored', (tester) async {
+      final response = Completer<(List<String>, num?)>();
+      final controller = initController((_, _, _, _) => response.future);
+      await tester.pump();
+      expect(controller.state, TableState.fetching);
+
+      controller.dispose();
+      response.complete((['row'], null));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a fetch that fails after the controller was disposed is ignored', (tester) async {
+      final response = Completer<(List<String>, num?)>();
+      final controller = initController((_, _, _, _) => response.future);
+      await tester.pump();
+
+      controller.dispose();
+      response.completeError(Exception('offline'));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a fetch that was scheduled before the controller was disposed does not run', (tester) async {
+      var fetches = 0;
+      final controller = initController((_, _, _, _) {
+        fetches++;
+        return (<String>[], null);
+      });
+
+      controller.dispose();
+      await tester.pump();
+
+      expect(fetches, 0);
+      expect(tester.takeException(), isNull);
     });
   });
 
